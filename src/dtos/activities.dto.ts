@@ -50,6 +50,20 @@ export const getActivitySchema = z.object({
   activityId: z.number().positive().describe('The Garmin activity ID'),
 });
 
+export type AnalyzeRunningActivitiesDto = {
+  limit?: number;
+};
+
+export const analyzeRunningActivitiesSchema = z.object({
+  limit: z
+    .number()
+    .min(1)
+    .max(20)
+    .default(5)
+    .optional()
+    .describe('Number of running activities to analyze (1-20). Defaults to 5'),
+});
+
 export type GetProgressSummaryDto = {
   startDate: string;
   endDate: string;

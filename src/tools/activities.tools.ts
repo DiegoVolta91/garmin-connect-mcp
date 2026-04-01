@@ -5,6 +5,7 @@ import {
   getActivitiesByDateSchema,
   getActivitySchema,
   getProgressSummarySchema,
+  analyzeRunningActivitiesSchema,
 } from '../dtos';
 import { DEFAULT_ACTIVITIES_LIMIT } from '../constants/garmin-endpoints';
 
@@ -215,6 +216,21 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     },
     async ({ activityId }) => {
       const data = await client.getActivityPowerInTimezones(activityId);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'analyze_running_activities',
+    {
+      description:
+        'Analyze last N running activities with per-km splits and heart rate zone breakdown for each. Returns enriched data: pace, distance, HR, cadence, elevation, splits, and HR zones.',
+      inputSchema: analyzeRunningActivitiesSchema.shape,
+    },
+    async ({ limit }) => {
+      const data = await client.analyzeRunningActivities(limit ?? 5);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
       };
