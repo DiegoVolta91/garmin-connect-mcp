@@ -254,6 +254,22 @@ export class GarminClient {
     );
   }
 
+  async analyzeRunningActivities(limit = 5): Promise<unknown> {
+    const activities = await this.getActivities(0, limit, 'running');
+    if (!Array.isArray(activities) || activities.length === 0) return [];
+
+    return Promise.all(
+      activities.map(async (activity: Record<string, unknown>) => {
+        const activityId = activity.activityId as number;
+        const [splits, hrZones] = await Promise.all([
+          this.getActivitySplits(activityId).catch(() => null),
+          this.getActivityHrZones(activityId).catch(() => null),
+        ]);
+        return { ...activity, splits, hrZones };
+      }),
+    );
+  }
+
   async getDailySummary(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
     return this.request(`${USER_SUMMARY_ENDPOINT}/${this.displayName}?calendarDate=${resolvedDate}`);
